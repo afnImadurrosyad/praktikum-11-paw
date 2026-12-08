@@ -127,3 +127,78 @@ Jadi loc = `["query", "sks"]`, msg =
 GET /halo/Afnan -> HTTP 200
 {"pesan":"Halo, Afnan!"}
 ```
+
+## Bagian 3: Request dan Response Model
+
+### 3.1 MatkulIn dan MatkulOut
+
+Aturan validasi (lembar hands-on): kode berpola `IF00-00000`
+(regex `^IF\d{2}-\d{5}$`), nama minimal 3 huruf, SKS 1 sampai 6.
+
+### 3.2 POST /matkul, 201; kode yang sudah ada ditolak 409
+
+```
+POST /matkul {"kode":"IF25-22020","nama":"Jaringan Komputer","sks":3}
+-> HTTP 201
+{"kode":"IF25-22020","nama":"Jaringan Komputer","sks":3}
+
+POST /matkul {"kode":"IF25-22020","nama":"Jaringan Komputer","sks":3} (lagi)
+-> HTTP 409
+{"detail":"Kode sudah ada"}
+```
+
+### 3.3 Empat body salah di /docs, loc dan msg tiap respons 422
+
+Body salah 1, kode tidak berpola:
+
+```
+POST /matkul {"kode":"XX123","nama":"Basis Data","sks":3} -> HTTP 422
+{"detail":[{"type":"string_pattern_mismatch","loc":["body","kode"],
+  "msg":"String should match pattern '^IF\\d{2}-\\d{5}$'","input":"XX123"}]}
+```
+
+loc = `["body", "kode"]`, msg =
+"String should match pattern '^IF\d{2}-\d{5}$'".
+
+Body salah 2, nama kurang dari 3 huruf:
+
+```
+POST /matkul {"kode":"IF25-22020","nama":"AB","sks":3} -> HTTP 422
+{"detail":[{"type":"string_too_short","loc":["body","nama"],
+  "msg":"String should have at least 3 characters","input":"AB"}]}
+```
+
+loc = `["body", "nama"]`, msg = "String should have at least 3 characters".
+
+Body salah 3, SKS diisi 9 (di luar 1-6):
+
+```
+POST /matkul {"kode":"IF25-22020","nama":"Basis Data","sks":9} -> HTTP 422
+{"detail":[{"type":"less_than_equal","loc":["body","sks"],
+  "msg":"Input should be less than or equal to 6","input":9}]}
+```
+
+loc = `["body", "sks"]`, msg = "Input should be less than or equal to 6".
+
+Body salah 4, tanpa SKS:
+
+```
+POST /matkul {"kode":"IF25-22020","nama":"Basis Data"} -> HTTP 422
+{"detail":[{"type":"missing","loc":["body","sks"],
+  "msg":"Field required",
+  "input":{"kode":"IF25-22020","nama":"Basis Data"}}]}
+```
+
+loc = `["body", "sks"]`, msg = "Field required".
+
+### 3.4 PUT /matkul/{kode}, 404 bila kode tidak ada
+
+```
+PUT /matkul/IF25-22020 {"kode":"IF25-22020","nama":"Jaringan Komputer Lanjut","sks":2}
+-> HTTP 200
+{"kode":"IF25-22020","nama":"Jaringan Komputer Lanjut","sks":2}
+
+PUT /matkul/IF99-99999 {"kode":"IF99-99999","nama":"Tidak Ada","sks":3}
+-> HTTP 404
+{"detail":"Mata kuliah tidak ditemukan"}
+```

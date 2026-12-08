@@ -46,5 +46,37 @@ def detail_matkul(kode: str):
 def halo(nama: str):
     return {"pesan": f"Halo, {nama}!"}
 
-# TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
-# TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
+# Bagian 3 (soal 3.1): model MatkulIn dan MatkulOut.
+# Aturan validasi (lembar hands-on): kode berpola IF00-00000,
+# nama minimal 3 huruf, SKS 1 sampai 6.
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
+class MatkulOut(BaseModel):
+    kode: str
+    nama: str
+    sks: int
+
+# Bagian 3 (soal 3.2): POST /matkul, 201 bila berhasil,
+# 409 bila kode sudah ada.
+@app.post("/matkul", response_model=MatkulOut, status_code=201)
+def tambah_matkul(matkul: MatkulIn):
+    for m in DATA:
+        if m["kode"] == matkul.kode:
+            raise HTTPException(status_code=409, detail="Kode sudah ada")
+    DATA.append(matkul.model_dump())
+    return DATA[-1]
+
+# Bagian 3 (soal 3.4): PUT /matkul/{kode}, 404 bila kode tidak ada.
+@app.put("/matkul/{kode}", response_model=MatkulOut)
+def ubah_matkul(kode: str, matkul: MatkulIn):
+    for m in DATA:
+        if m["kode"] == kode:
+            m["nama"] = matkul.nama
+            m["sks"] = matkul.sks
+            return m
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
+# TODO 4: DELETE /matkul/{kode} (204)
