@@ -1,7 +1,6 @@
 # Bukti Uji — Praktikum 11 PAW (FastAPI)
 
-Semua respons di bawah ini adalah hasil pengujian nyata di mesin ini
-(8 Des 2026), bukan karangan. Perintah yang dipakai: server dijalankan
+Pengujian dilakukan di mesin ini pada 8 Des 2026. Perintah yang dipakai: server dijalankan
 dengan `uvicorn main:app --port 8000` (setara `fastapi dev main.py`),
 pengujian endpoint dengan `curl`, halaman KRS diuji dengan headless Chrome.
 
@@ -250,7 +249,7 @@ Chrome, lihat bukti 1.4).
 
 ### 4.4 Formulir tambah menampilkan pesan 422 di dekat kolomnya
 
-Formulir di halaman KRS diuji nyata dengan browser otomatis
+Formulir di halaman KRS diuji dengan browser otomatis
 (Playwright + Chromium) di http://localhost:3000/:
 
 - Awal: 4 kartu mata kuliah tampil.
