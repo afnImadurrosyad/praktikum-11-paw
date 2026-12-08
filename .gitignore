@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+krs-p7/node_modules/
+krs-p7/.next/
