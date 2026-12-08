@@ -24,7 +24,27 @@ DATA: list[dict] = [
 def beranda():
     return {"pesan": "API KRS berjalan"}
 
-# TODO 1: GET /matkul dengan query sks (opsional) dan batas (bawaan 5 + A)
-# TODO 2: GET /matkul/{kode}, 404 bila tidak ada
+# Bagian 2 (soal 2.1): GET /matkul, query sks opsional, batas bawaan 5 + A.
+# A = 5 (digit terakhir NIM 124140125), jadi batas bawaan = 10.
+@app.get("/matkul")
+def daftar_matkul(sks: int | None = None, batas: int = 10):
+    hasil = DATA
+    if sks is not None:
+        hasil = [m for m in hasil if m["sks"] == sks]
+    return hasil[:batas]
+
+# Bagian 2 (soal 2.2): GET /matkul/{kode}, 404 bila kode tidak ada.
+@app.get("/matkul/{kode}")
+def detail_matkul(kode: str):
+    for m in DATA:
+        if m["kode"] == kode:
+            return m
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
+# Bagian 2 (soal 2.4): GET /halo/{nama} membalas pesan sapaan.
+@app.get("/halo/{nama}")
+def halo(nama: str):
+    return {"pesan": f"Halo, {nama}!"}
+
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)

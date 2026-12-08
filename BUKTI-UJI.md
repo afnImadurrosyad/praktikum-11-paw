@@ -72,5 +72,58 @@ Sesudah CORS dipasang (server dengan CORSMiddleware):
 
 Tidak ada lagi galat CORS: fetch sampai ke server dan mendapat respons HTTP
 normal. Kode 404 di tahap ini benar karena endpoint GET /matkul baru dibuat
-di Bagian 2; setelah Bagian 2 selesai, halaman yang sama menampilkan 4 kartu
-mata kuliah (lihat bukti Bagian 4).
+di Bagian 2. Setelah Bagian 2 selesai, halaman yang sama diuji ulang dengan
+headless Chrome dan menampilkan 4 kartu `<article>` (Pengembangan Aplikasi
+Web, Pengembangan Aplikasi Mobile, Basis Data, Kerja Praktik) tanpa pesan
+gagal.
+
+## Bagian 2: Routing: Path dan Query Parameter
+
+### 2.1 GET /matkul dengan query sks dan batas bawaan 5 + A = 10
+
+```
+GET /matkul
+[{"kode":"IF25-22014","nama":"Pengembangan Aplikasi Web","sks":3},
+ {"kode":"IF25-22017","nama":"Pengembangan Aplikasi Mobile","sks":3},
+ {"kode":"IF25-21012","nama":"Basis Data","sks":3},
+ {"kode":"IF25-21099","nama":"Kerja Praktik","sks":2}]
+
+GET /matkul?sks=3
+[{"kode":"IF25-22014",...,"sks":3},{"kode":"IF25-22017",...,"sks":3},
+ {"kode":"IF25-21012",...,"sks":3}]   (3 item)
+
+GET /matkul?sks=2
+[{"kode":"IF25-21099","nama":"Kerja Praktik","sks":2}]   (1 item)
+
+GET /matkul?batas=2
+[{"kode":"IF25-22014",...},{"kode":"IF25-22017",...}]   (2 item)
+```
+
+### 2.2 GET /matkul/{kode}, 404 bila tidak ada
+
+```
+GET /matkul/IF25-22014 -> HTTP 200
+{"kode":"IF25-22014","nama":"Pengembangan Aplikasi Web","sks":3}
+
+GET /matkul/IF99-99999 -> HTTP 404
+{"detail":"Mata kuliah tidak ditemukan"}
+```
+
+### 2.3 Uji /matkul?sks=tiga di /docs, catat isi respons 422
+
+```
+GET /matkul?sks=tiga -> HTTP 422
+{"detail":[{"type":"int_parsing","loc":["query","sks"],
+  "msg":"Input should be a valid integer, unable to parse string as an integer",
+  "input":"tiga"}]}
+```
+
+Jadi loc = `["query", "sks"]`, msg =
+"Input should be a valid integer, unable to parse string as an integer".
+
+### 2.4 GET /halo/{nama}
+
+```
+GET /halo/Afnan -> HTTP 200
+{"pesan":"Halo, Afnan!"}
+```
