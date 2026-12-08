@@ -202,3 +202,66 @@ PUT /matkul/IF99-99999 {"kode":"IF99-99999","nama":"Tidak Ada","sks":3}
 -> HTTP 404
 {"detail":"Mata kuliah tidak ditemukan"}
 ```
+
+## Bagian 4: REST, Keamanan, dan Next.js
+
+### 4.1 Lima endpoint CRUD /matkul dengan kode status yang tepat
+
+DELETE ditambahkan di bagian ini (PUT sudah ada di Bagian 3):
+
+```
+DELETE /matkul/IF25-22020 -> HTTP 204 (tanpa isi)
+DELETE /matkul/IF25-22020 (lagi) -> HTTP 404
+{"detail":"Mata kuliah tidak ditemukan"}
+```
+
+Lima endpoint CRUD yang lengkap: GET / (beranda), GET /matkul, GET
+/matkul/{kode}, POST /matkul (201/409), PUT /matkul/{kode} (404 bila
+tidak ada), DELETE /matkul/{kode} (204/404), plus GET /halo/{nama}.
+
+### 4.2 Uji setiap endpoint di /docs (data salah 422, kode tidak ada 404)
+
+Uji ujung-ke-ujung dengan server baru (data awal 4 item), semua dalam satu
+rangkaian:
+
+```
+GET /                              -> 200 {"pesan":"API KRS berjalan"}
+GET /matkul                        -> 200 (4 item)
+GET /matkul/IF25-21012             -> 200 {"kode":"IF25-21012","nama":"Basis Data","sks":3}
+GET /matkul/IF99-99999             -> 404 {"detail":"Mata kuliah tidak ditemukan"}
+POST /matkul valid                 -> 201 {"kode":"IF25-22020","nama":"Jaringan Komputer","sks":3}
+POST /matkul duplikat              -> 409 {"detail":"Kode sudah ada"}
+POST /matkul sks 9                 -> 422 loc ["body","sks"],
+                                     msg "Input should be less than or equal to 6"
+PUT /matkul/IF25-22020             -> 200 {"kode":"IF25-22020","nama":"Jaringan Komputer","sks":2}
+PUT /matkul/IF99-99999             -> 404 {"detail":"Mata kuliah tidak ditemukan"}
+DELETE /matkul/IF25-22020          -> 204 (tanpa isi)
+DELETE /matkul/IF25-22020 (lagi)   -> 404 {"detail":"Mata kuliah tidak ditemukan"}
+GET /halo/Afnan                    -> 200 {"pesan":"Halo, Afnan!"}
+GET /matkul (akhir)                -> 200 (kembali 4 item awal)
+```
+
+### 4.3 CORSMiddleware dan sambungan halaman KRS P7
+
+CORS sudah dipasang di Bagian 1 (lihat bukti 1.3 dan 1.4). Setelah Bagian 2,
+halaman KRS yang sama menampilkan 4 kartu mata kuliah dari
+http://localhost:8000/matkul tanpa pesan gagal (diuji dengan headless
+Chrome, lihat bukti 1.4).
+
+### 4.4 Formulir tambah menampilkan pesan 422 di dekat kolomnya
+
+Formulir di halaman KRS diuji nyata dengan browser otomatis
+(Playwright + Chromium) di http://localhost:3000/:
+
+- Awal: 4 kartu mata kuliah tampil.
+- Isi formulir dengan SKS 9 lalu kirim: pesan
+  "Input should be less than or equal to 6" muncul di dekat kolom SKS
+  (elemen `<small role="alert">`), jumlah kartu tetap 4.
+- Isi formulir dengan kode IF25-22021, nama "Kecerdasan Buatan", SKS 3
+  lalu kirim: pesan berhasil "Berhasil menambah Kecerdasan Buatan
+  (IF25-22021)." tampil, jumlah kartu menjadi 5, kartu baru berbunyi
+  "Kecerdasan Buatan IF25-22021 - 3 SKS".
+- Pesan Console saat uji: hanya catatan pemuatan sumber yang gagal
+  ("Failed to load resource: the server responded with a status of 404
+  (Not Found)" dan "... 422 (Unprocessable Entity)"), tidak ada galat
+  aplikasi.
